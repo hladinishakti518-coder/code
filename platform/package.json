@@ -13,6 +13,8 @@
     "@ai-sdk/react": "^3.0.103",
     "@supabase/ssr": "^0.8.0",
     "@supabase/supabase-js": "^2.97.0",
+    "@telegram-apps/sdk-react": "^3.3.9",
+    "@tonconnect/ui-react": "^2.4.2",
     "ai": "^6.0.101",
     "next": "16.1.6",
     "react": "19.2.3",
