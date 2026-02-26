@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { VideoPlayer } from '@/components/lesson/VideoPlayer'
 import { TranscriptSearch } from '@/components/lesson/TranscriptSearch'
 import { MarkCompleteButton } from '@/components/lesson/MarkCompleteButton'
+import { AiChat } from '@/components/chat/AiChat'
 import Link from 'next/link'
 import type { Timecode } from '@/types'
 
@@ -90,6 +91,9 @@ export default async function LessonPage({ params }: PageProps) {
           completed={progress?.completed ?? false}
         />
       </main>
+
+      {/* AI-тьютор (плавающий чат) */}
+      <AiChat lessonId={id} />
     </div>
   )
 }
