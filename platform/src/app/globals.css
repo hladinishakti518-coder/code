@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+:root {
+  /* Динамические переменные бренда — перезаписываются ThemeProvider */
+  --color-primary: #6366f1;
+  --color-secondary: #818cf8;
+  --font-brand: var(--font-geist);
+
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--color-primary);
+  --color-secondary: var(--color-secondary);
+  --font-sans: var(--font-brand);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-brand), Arial, sans-serif;
+}
