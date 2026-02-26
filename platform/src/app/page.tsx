@@ -5,7 +5,7 @@ import Link from 'next/link'
 export default async function HomePage() {
   const headersList = await headers()
   const domain = headersList.get('x-tenant-domain') ?? 'localhost'
-  const tenant = getTenantByDomain(domain)
+  const tenant = await getTenantByDomain(domain)
 
   return (
     <main className="min-h-screen flex flex-col items-center justify-center gap-8 p-8">

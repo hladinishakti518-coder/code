@@ -1,40 +1,54 @@
 import { type Tenant } from '@/types'
 
-// Заглушки тенантов для разработки (заменяются запросом к Supabase в проде)
-const MOCK_TENANTS: Record<string, Tenant> = {
-  localhost: {
-    id: '00000000-0000-0000-0000-000000000001',
-    domain: 'localhost',
-    name: 'Dev School',
-    branding_json: {
-      primaryColor: '#6366f1',
-      secondaryColor: '#818cf8',
-      logoUrl: '/logo-dev.svg',
-    },
-    ai_system_prompt: 'Ты дружелюбный методист онлайн-школы.',
-    created_at: new Date().toISOString(),
-  },
-  'tazovoe.ru': {
-    id: '00000000-0000-0000-0000-000000000002',
-    domain: 'tazovoe.ru',
-    name: 'Тазовое дно',
-    branding_json: {
-      primaryColor: '#d4a574',
-      secondaryColor: '#c4956a',
-      logoUrl: '/logo-tazovoe.svg',
-    },
-    ai_system_prompt:
-      'Ты методист по женскому здоровью. Отвечай с заботой и по делу. Опирайся только на материалы курса.',
-    created_at: new Date().toISOString(),
-  },
-}
-
-export function getTenantByDomain(domain: string): Tenant | null {
-  // Нормализуем: убираем порт и www
-  const normalized = domain.replace(/:\d+$/, '').replace(/^www\./, '')
-  return MOCK_TENANTS[normalized] ?? MOCK_TENANTS['localhost'] ?? null
-}
+// In-memory кеш: домен → { tenant, cachedAt }
+// Избегаем запроса к БД на каждый HTTP-запрос (middleware вызывается очень часто)
+const cache = new Map<string, { tenant: Tenant | null; cachedAt: number }>()
+const CACHE_TTL_MS = 5 * 60 * 1000 // 5 минут
 
 export function getDomainFromRequest(hostname: string): string {
   return hostname.replace(/:\d+$/, '').replace(/^www\./, '')
+}
+
+export async function getTenantByDomain(domain: string): Promise<Tenant | null> {
+  const normalized = domain.replace(/:\d+$/, '').replace(/^www\./, '')
+
+  // Проверяем кеш
+  const cached = cache.get(normalized)
+  if (cached && Date.now() - cached.cachedAt < CACHE_TTL_MS) {
+    return cached.tenant
+  }
+
+  // Запрос к Supabase REST API (tenants — публичная таблица, RLS: select true)
+  try {
+    const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/tenants?domain=eq.${encodeURIComponent(normalized)}&limit=1`
+    const res = await fetch(url, {
+      headers: {
+        apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        Authorization: `Bearer ${process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!}`,
+      },
+      // В middleware Next.js кешировать нельзя — отключаем
+      cache: 'no-store',
+    })
+
+    if (res.ok) {
+      const rows: Tenant[] = await res.json()
+      const tenant = rows[0] ?? null
+
+      // Если домен не найден — пробуем localhost как fallback
+      if (!tenant && normalized !== 'localhost') {
+        const fallback = await getTenantByDomain('localhost')
+        cache.set(normalized, { tenant: fallback, cachedAt: Date.now() })
+        return fallback
+      }
+
+      cache.set(normalized, { tenant, cachedAt: Date.now() })
+      return tenant
+    }
+  } catch (e) {
+    console.error('[tenant] fetch error:', e)
+  }
+
+  // Жёсткий fallback если Supabase недоступен
+  cache.set(normalized, { tenant: null, cachedAt: Date.now() })
+  return null
 }

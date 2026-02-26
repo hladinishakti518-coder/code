@@ -8,7 +8,7 @@ const AUTH_ONLY = ['/login']
 export async function middleware(request: NextRequest) {
   const hostname = request.headers.get('host') ?? 'localhost'
   const domain = getDomainFromRequest(hostname)
-  const tenant = getTenantByDomain(domain)
+  const tenant = await getTenantByDomain(domain)
   const { pathname } = request.nextUrl
 
   let response = NextResponse.next({ request })

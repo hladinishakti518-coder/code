@@ -5,7 +5,7 @@ import { LoginForm } from '@/components/auth/LoginForm'
 export default async function LoginPage() {
   const headersList = await headers()
   const domain = headersList.get('x-tenant-domain') ?? 'localhost'
-  const tenant = getTenantByDomain(domain)
+  const tenant = await getTenantByDomain(domain)
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-gray-50 px-4">

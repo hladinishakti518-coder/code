@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const headersList = await headers()
   const domain = headersList.get('x-tenant-domain') ?? 'localhost'
-  const tenant = getTenantByDomain(domain)
+  const tenant = await getTenantByDomain(domain)
   const branding = tenant?.branding_json ?? {
     primaryColor: '#6366f1',
     secondaryColor: '#818cf8',

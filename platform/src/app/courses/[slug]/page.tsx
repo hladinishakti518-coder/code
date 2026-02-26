@@ -17,7 +17,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
 
   const headersList = await headers()
   const domain = headersList.get('x-tenant-domain') ?? 'localhost'
-  const tenant = getTenantByDomain(domain)
+  const tenant = await getTenantByDomain(domain)
 
   const { data: course } = await supabase
     .from('courses')
