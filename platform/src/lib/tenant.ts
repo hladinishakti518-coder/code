@@ -3,7 +3,7 @@ import { type Tenant } from '@/types'
 // Заглушки тенантов для разработки (заменяются запросом к Supabase в проде)
 const MOCK_TENANTS: Record<string, Tenant> = {
   localhost: {
-    id: 'dev-tenant',
+    id: '00000000-0000-0000-0000-000000000001',
     domain: 'localhost',
     name: 'Dev School',
     branding_json: {
@@ -15,7 +15,7 @@ const MOCK_TENANTS: Record<string, Tenant> = {
     created_at: new Date().toISOString(),
   },
   'tazovoe.ru': {
-    id: 'tazovoe-tenant',
+    id: '00000000-0000-0000-0000-000000000002',
     domain: 'tazovoe.ru',
     name: 'Тазовое дно',
     branding_json: {

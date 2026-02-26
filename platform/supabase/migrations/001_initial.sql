@@ -154,7 +154,7 @@ create policy "progress_update_own" on user_progress for update
 -- SEED: тестовый тенант
 -- =========================================================
 insert into tenants (id, domain, name, branding_json, ai_system_prompt) values (
-  'dev-tenant-00000000-0000-0000-0000-000000000001'::uuid,
+  '00000000-0000-0000-0000-000000000001'::uuid,
   'localhost',
   'Dev School',
   '{"primaryColor":"#6366f1","secondaryColor":"#818cf8","logoUrl":"/logo-dev.svg"}',
@@ -162,9 +162,9 @@ insert into tenants (id, domain, name, branding_json, ai_system_prompt) values (
 ) on conflict (domain) do nothing;
 
 insert into tenants (id, domain, name, branding_json, ai_system_prompt) values (
-  'dev-tenant-00000000-0000-0000-0000-000000000002'::uuid,
+  '00000000-0000-0000-0000-000000000002'::uuid,
   'tazovoe.ru',
   'Тазовое дно',
   '{"primaryColor":"#d4a574","secondaryColor":"#c4956a","logoUrl":"/logo-tazovoe.svg"}',
-  'Ты методист по женскому здоровью. Отвечай с заботой и по делу. Опирайся только на материалы курса.'
+  'Ты методист по женскому здоровью. Отвечай с заботой и по делу. Опирайся только на материалам курса.'
 ) on conflict (domain) do nothing;
