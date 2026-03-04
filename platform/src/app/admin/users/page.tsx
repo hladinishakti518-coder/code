@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { headers } from 'next/headers'
 import { getTenantByDomain } from '@/lib/tenant'
 import { updateUserRole } from '@/app/admin/actions'
+import Link from 'next/link'
 import type { User } from '@/types'
 
 export default async function AdminUsersPage() {
@@ -35,6 +36,7 @@ export default async function AdminUsersPage() {
                 <th className="text-left px-5 py-3 font-medium text-gray-600">Telegram</th>
                 <th className="text-left px-5 py-3 font-medium text-gray-600">Роль</th>
                 <th className="text-left px-5 py-3 font-medium text-gray-600">Дата</th>
+                <th className="text-left px-5 py-3 font-medium text-gray-600"></th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -65,6 +67,11 @@ export default async function AdminUsersPage() {
                   </td>
                   <td className="px-5 py-3 text-gray-400 text-xs">
                     {new Date(u.created_at).toLocaleDateString('ru-RU')}
+                  </td>
+                  <td className="px-5 py-3">
+                    <Link href={`/admin/users/${u.id}`} className="text-sm text-gray-500 hover:text-gray-700">
+                      Подробнее →
+                    </Link>
                   </td>
                 </tr>
               ))}

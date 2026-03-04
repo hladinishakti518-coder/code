@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 
 export function LoginForm() {
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [sent, setSent] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -25,6 +26,21 @@ export function LoginForm() {
       setError(error.message)
     } else {
       setSent(true)
+    }
+    setLoading(false)
+  }
+
+  async function handlePassword(e: React.FormEvent) {
+    e.preventDefault()
+    setLoading(true)
+    setError(null)
+
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+
+    if (error) {
+      setError(error.message)
+    } else {
+      window.location.href = '/dashboard'
     }
     setLoading(false)
   }
@@ -51,8 +67,8 @@ export function LoginForm() {
 
   return (
     <div className="bg-white rounded-2xl shadow-sm border p-8 space-y-6">
-      {/* Magic Link */}
-      <form onSubmit={handleMagicLink} className="space-y-4">
+      {/* Password login */}
+      <form onSubmit={handlePassword} className="space-y-4">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
           <input
@@ -61,6 +77,18 @@ export function LoginForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
+            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 text-sm"
+            style={{ '--tw-ring-color': 'var(--color-primary)' } as React.CSSProperties}
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Пароль</label>
+          <input
+            type="password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="••••••••"
             className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 text-sm"
             style={{ '--tw-ring-color': 'var(--color-primary)' } as React.CSSProperties}
           />
@@ -74,8 +102,20 @@ export function LoginForm() {
           className="w-full py-3 rounded-xl text-white font-medium text-sm transition-opacity disabled:opacity-60"
           style={{ background: 'var(--color-primary)' }}
         >
-          {loading ? 'Отправка...' : 'Войти по ссылке на email'}
+          {loading ? 'Вход...' : 'Войти'}
         </button>
+      </form>
+
+      {/* Magic Link */}
+      <form onSubmit={handleMagicLink} className="space-y-2">
+        <button
+          type="submit"
+          disabled={loading || !email}
+          className="w-full py-2 rounded-xl border border-gray-200 text-sm text-gray-500 hover:bg-gray-50 transition-colors disabled:opacity-40"
+        >
+          Войти по ссылке на email
+        </button>
+        {sent && <p className="text-green-600 text-sm text-center">Ссылка отправлена — проверьте почту</p>}
       </form>
 
       <div className="relative">

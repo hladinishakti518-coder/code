@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { CourseForm } from '@/components/admin/CourseForm'
-import { updateCourse, deleteCourse } from '@/app/admin/actions'
+import { updateCourse, deleteCourse, moveLessonUp, moveLessonDown } from '@/app/admin/actions'
 import Link from 'next/link'
 import type { Course, Lesson } from '@/types'
 
@@ -77,22 +77,42 @@ export default async function EditCoursePage({ params }: PageProps) {
             ) : (
               <div className="space-y-2">
                 {(lessons as Lesson[]).map((lesson, i) => (
-                  <Link
+                  <div
                     key={lesson.id}
-                    href={`/admin/courses/${id}/lessons/${lesson.id}`}
-                    className="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 group"
+                    className="flex items-center gap-2 p-3 rounded-xl hover:bg-gray-50 group"
                   >
-                    <span className="w-6 h-6 rounded-full bg-gray-100 text-xs flex items-center justify-center font-medium text-gray-500 flex-shrink-0">
-                      {i + 1}
-                    </span>
-                    <span className="text-sm text-gray-800 flex-1 truncate">{lesson.title}</span>
-                    {lesson.video_duration && (
-                      <span className="text-xs text-gray-400 flex-shrink-0">
-                        {Math.floor(lesson.video_duration / 60)} мин
+                    <div className="flex flex-col gap-0.5 flex-shrink-0">
+                      {i > 0 && (
+                        <form action={moveLessonUp.bind(null, lesson.id, id)}>
+                          <button type="submit" className="p-0.5 text-gray-400 hover:text-gray-600 text-xs" title="Вверх">
+                            ↑
+                          </button>
+                        </form>
+                      )}
+                      {i < (lessons?.length ?? 0) - 1 && (
+                        <form action={moveLessonDown.bind(null, lesson.id, id)}>
+                          <button type="submit" className="p-0.5 text-gray-400 hover:text-gray-600 text-xs" title="Вниз">
+                            ↓
+                          </button>
+                        </form>
+                      )}
+                    </div>
+                    <Link
+                      href={`/admin/courses/${id}/lessons/${lesson.id}`}
+                      className="flex items-center gap-3 flex-1 min-w-0"
+                    >
+                      <span className="w-6 h-6 rounded-full bg-gray-100 text-xs flex items-center justify-center font-medium text-gray-500 flex-shrink-0">
+                        {i + 1}
                       </span>
-                    )}
-                    <span className="text-gray-300 group-hover:text-gray-500 text-xs">›</span>
-                  </Link>
+                      <span className="text-sm text-gray-800 flex-1 truncate">{lesson.title}</span>
+                      {lesson.video_duration && (
+                        <span className="text-xs text-gray-400 flex-shrink-0">
+                          {Math.floor(lesson.video_duration / 60)} мин
+                        </span>
+                      )}
+                      <span className="text-gray-300 group-hover:text-gray-500 text-xs">›</span>
+                    </Link>
+                  </div>
                 ))}
               </div>
             )}

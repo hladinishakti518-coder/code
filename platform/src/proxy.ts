@@ -5,7 +5,7 @@ import { getDomainFromRequest, getTenantByDomain } from '@/lib/tenant'
 const PROTECTED = ['/dashboard', '/courses', '/lessons']
 const AUTH_ONLY = ['/login']
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const hostname = request.headers.get('host') ?? 'localhost'
   const domain = getDomainFromRequest(hostname)
   const tenant = await getTenantByDomain(domain)

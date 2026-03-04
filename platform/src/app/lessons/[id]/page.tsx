@@ -1,6 +1,7 @@
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { VideoPlayer } from '@/components/lesson/VideoPlayer'
+import { TimecodeList } from '@/components/lesson/TimecodeList'
 import { TranscriptSearch } from '@/components/lesson/TranscriptSearch'
 import { MarkCompleteButton } from '@/components/lesson/MarkCompleteButton'
 import { AiChat } from '@/components/chat/AiChat'
@@ -63,11 +64,7 @@ export default async function LessonPage({ params }: PageProps) {
         {timecodes && timecodes.length > 0 && (
           <div>
             <h2 className="text-base font-semibold mb-3">Содержание урока</h2>
-            <div className="space-y-1">
-              {(timecodes as Timecode[]).map((tc) => (
-                <TimecodeItem key={tc.id} timecode={tc} />
-              ))}
-            </div>
+            <TimecodeList timecodes={timecodes as Timecode[]} />
           </div>
         )}
 
@@ -98,23 +95,3 @@ export default async function LessonPage({ params }: PageProps) {
   )
 }
 
-function TimecodeItem({ timecode }: { timecode: Timecode }) {
-  const min = Math.floor(timecode.time_seconds / 60)
-  const sec = timecode.time_seconds % 60
-  const label = `${min}:${sec.toString().padStart(2, '0')}`
-
-  return (
-    <div
-      className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 cursor-pointer text-sm group"
-      data-time={timecode.time_seconds}
-    >
-      <span
-        className="font-mono text-xs px-2 py-0.5 rounded"
-        style={{ background: 'var(--color-primary)', color: 'white' }}
-      >
-        {label}
-      </span>
-      <span className="text-gray-700 group-hover:text-gray-900">{timecode.label}</span>
-    </div>
-  )
-}

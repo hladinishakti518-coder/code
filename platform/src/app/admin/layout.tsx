@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
+import { AdminNav } from '@/components/admin/AdminNav'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -29,20 +30,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </div>
 
         <nav className="flex-1 px-3 py-4 space-y-1">
-          {[
-            { href: '/admin', label: 'Обзор', icon: '📊' },
-            { href: '/admin/courses', label: 'Курсы', icon: '📚' },
-            { href: '/admin/users', label: 'Пользователи', icon: '👥' },
-          ].map(({ href, label, icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors"
-            >
-              <span>{icon}</span>
-              <span>{label}</span>
-            </Link>
-          ))}
+          <AdminNav />
         </nav>
 
         <div className="px-3 py-4 border-t space-y-1">
